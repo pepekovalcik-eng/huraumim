@@ -248,8 +248,8 @@
   }
   function sprite(o) { o.t = 0; o.life = o.life || 1; sprites.push(o); if (!raf) raf = requestAnimationFrame(tick); }
 
-  // Väčšia oslava zhruba po každej piatej správnej položke. Najprv napätie (darček sa trasie,
-  // bubnuje sa), potom veľké predstavenie cez celú obrazovku, zakaždým iné. Skončí pred ďalším slovom.
+  // Väčšia oslava zhruba po každej piatej správnej položke: hneď veľké predstavenie
+  // cez celú obrazovku, zakaždým iné. Skončí pred ďalším slovom.
   var W = function () { return innerWidth; }, H = function () { return innerHeight; };
   var U = function () { return Math.min(innerWidth, innerHeight); };
   var flash = 0;
@@ -453,7 +453,7 @@
   };
   var effectBag = [], lastEffect = "";
   window.__fx = function (n) { if (EFFECTS[n]) EFFECTS[n](); }; // na skúšanie efektov z konzoly
-  var SHOW_MS = 3400; // darček (0,8 s) + predstavenie; ďalšie slovo príde až potom
+  var SHOW_MS = 2600; // dĺžka predstavenia; ďalšie slovo príde až potom
   function celebrate() {
     if (!effectBag.length) {
       effectBag = shuffle(Object.keys(EFFECTS));
@@ -461,16 +461,7 @@
     }
     lastEffect = effectBag.shift();
     if (calm) { var r = document.getElementById("word"); if (r) { var b = r.getBoundingClientRect(); burst(b.left + b.width / 2, b.top, 40, 8); } chime(); return; }
-    // Napätie: v strede sa objaví darček, trasie sa čoraz viac a bubnuje sa. Potom praskne.
-    var u = U(), roll = [], which = lastEffect;
-    for (var i = 0; i < 14; i++) roll.push([95 + i * 6, i * 0.055, 0.045, "square"]);
-    play(roll);
-    sprite({ e: "🎁", size: u * 0.18, x: W() / 2, y: H() / 2, vx: 0, vy: 0, fade: 0,
-      step: function (p) {
-        p.size = u * (0.18 + Math.min(p.t / 45, 1) * 0.16);
-        p.rot = Math.sin(p.t * 0.9) * 0.04 * (1 + p.t / 8);
-        if (p.t >= 48) { p.life = 0; burst(p.x, p.y, 90, 10); flash = 0.35; EFFECTS[which](); }
-      } });
+    EFFECTS[lastEffect]();
   }
   var showTimer = 0;
   function fireworks() {
